@@ -1,0 +1,502 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Caprichos Lucía - Radio Online</title>
+    <style>
+        /* --- ESTILOS GENERALES Y VARIABLES --- */
+        :root {
+            --rosa-principal: #fbc4db;
+            --rosa-suave: #fff0f5;
+            --rosa-oscuro: #d4a5b8;
+            --blanco: #ffffff;
+            --texto-oscuro: #4a4a4a;
+            --texto-claro: #8c8c8c;
+            --gris-fondo: #fafafa;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background-color: var(--gris-fondo);
+            color: var(--texto-oscuro);
+            padding-bottom: 140px;
+        }
+
+        /* --- CABECERA Y BUSCADOR --- */
+        header {
+            background-color: var(--blanco);
+            padding: 20px;
+            text-align: center;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.05);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+
+        header h1 {
+            color: var(--texto-oscuro);
+            font-size: 24px;
+            margin-bottom: 15px;
+            font-weight: 600;
+            letter-spacing: 1px;
+        }
+
+        header h1 span {
+            color: var(--rosa-oscuro);
+        }
+
+        .buscador-contenedor {
+            max-width: 500px;
+            margin: 0 auto;
+        }
+
+        .buscador-contenedor input {
+            width: 100%;
+            padding: 12px 20px;
+            border: 2px solid var(--rosa-principal);
+            border-radius: 25px;
+            font-size: 16px;
+            outline: none;
+            transition: all 0.3s ease;
+            background-color: var(--rosa-suave);
+        }
+
+        .buscador-contenedor input:focus {
+            background-color: var(--blanco);
+            box-shadow: 0 0 8px rgba(251, 196, 219, 0.6);
+        }
+
+        /* --- CONTENEDORES Y REJILLAS --- */
+        main {
+            max-width: 1000px;
+            margin: 30px auto;
+            padding: 0 20px;
+        }
+
+        h2 {
+            font-size: 20px;
+            margin-bottom: 20px;
+            color: var(--texto-oscuro);
+            border-left: 4px solid var(--rosa-principal);
+            padding-left: 10px;
+        }
+
+        .seccion {
+            margin-bottom: 40px;
+        }
+
+        .emisoras-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+            gap: 20px;
+        }
+
+        /* --- TARJETAS --- */
+        .tarjeta-emisora {
+            background-color: var(--blanco);
+            border-radius: 15px;
+            padding: 20px;
+            text-align: center;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.02);
+            transition: transform 0.2s ease, box-shadow 0.2s ease;
+            position: relative;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .tarjeta-emisora:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 6px 12px rgba(251, 196, 219, 0.4);
+        }
+
+        .logo-contenedor {
+            width: 90px;
+            height: 90px;
+            border-radius: 50%;
+            background-color: var(--rosa-suave);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-bottom: 15px;
+            font-weight: bold;
+            font-size: 28px;
+            color: var(--texto-oscuro);
+            border: 2px solid var(--rosa-principal);
+        }
+
+        .nombre-emisora {
+            font-size: 16px;
+            font-weight: 600;
+            margin-bottom: 15px;
+            min-height: 44px;
+            display: flex;
+            align-items: center;
+        }
+
+        .btn-play {
+            background-color: var(--rosa-principal);
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 20px;
+            font-size: 15px;
+            font-weight: bold;
+            cursor: pointer;
+            width: 100%;
+            transition: background-color 0.2s ease;
+        }
+
+        .btn-play:hover {
+            background-color: var(--rosa-oscuro);
+        }
+
+        .btn-favorito {
+            position: absolute;
+            top: 12px;
+            right: 12px;
+            background: none;
+            border: none;
+            font-size: 20px;
+            cursor: pointer;
+            color: #ccc;
+            transition: transform 0.2s ease;
+        }
+
+        .btn-favorito.activo {
+            color: #ff4d6d;
+        }
+
+        /* --- REPRODUCTOR INFERIOR --- */
+        .reproductor-fijo {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            background-color: var(--blanco);
+            box-shadow: 0 -4px 15px rgba(0,0,0,0.08);
+            padding: 15px 30px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            z-index: 1000;
+        }
+
+        .info-actual {
+            display: flex;
+            align-items: center;
+            width: 40%;
+        }
+
+        .info-actual .mini-logo {
+            width: 50px;
+            height: 50px;
+            border-radius: 8px;
+            background-color: var(--rosa-suave);
+            margin-right: 15px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            font-size: 16px;
+            border: 1px solid var(--rosa-principal);
+        }
+
+        .info-actual .detalles {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .info-actual .estado {
+            font-size: 12px;
+            color: var(--texto-claro);
+        }
+
+        .info-actual .nombre {
+            font-weight: bold;
+            font-size: 16px;
+        }
+
+        .controles {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .btn-control {
+            border: none;
+            background: none;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .btn-control-play {
+            background-color: var(--rosa-principal);
+            color: white;
+            width: 55px;
+            height: 55px;
+            border-radius: 50%;
+            font-size: 22px;
+        }
+
+        .btn-control-stop {
+            background-color: #f2f2f2;
+            color: var(--texto-oscuro);
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            font-size: 14px;
+        }
+
+        /* MENSAJES DE ESTADO */
+        .estado-carga {
+            text-align: center;
+            padding: 40px;
+            font-size: 18px;
+            color: var(--texto-claro);
+            grid-column: 1 / -1;
+        }
+
+        .sin-resultados {
+            text-align: center;
+            padding: 30px;
+            color: var(--texto-claro);
+            grid-column: 1 / -1;
+            display: none;
+        }
+
+        @media (max-width: 600px) {
+            body { padding-bottom: 160px; }
+            .reproductor-fijo { flex-direction: column; gap: 15px; padding: 15px; }
+            .info-actual { width: 100%; justify-content: center; }
+            .emisoras-grid { grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 12px; }
+            .logo-contenedor { width: 70px; height: 70px; font-size: 22px; }
+        }
+    </style>
+</head>
+<body>
+
+    <header>
+        <h1>Caprichos <span>Lucía</span></h1>
+        <div class="buscador-contenedor">
+            <input type="text" id="buscador" placeholder="Buscar tu emisora favorita..." oninput="filtrarEmisoras()">
+        </div>
+    </header>
+
+    <main>
+        <div class="seccion" id="seccion-favoritos" style="display: none;">
+            <h2>Mis Emisoras Favoritas</h2>
+            <div class="emisoras-grid" id="grid-favoritos"></div>
+        </div>
+
+        <div class="seccion">
+            <h2>Todas las Emisoras</h2>
+            <div class="emisoras-grid" id="grid-todas">
+                <div class="estado-carga" id="estado-carga">Iniciando API y cargando emisoras...</div>
+                <div class="sin-resultados" id="mensaje-vacio">No se encontraron emisoras con ese nombre.</div>
+            </div>
+        </div>
+    </main>
+
+    <div class="reproductor-fijo">
+        <div class="info-actual">
+            <div class="mini-logo" id="rep-logo">-</div>
+            <div class="detalles">
+                <span class="estado" id="rep-estado">Selecciona una emisora</span>
+                <span class="nombre" id="rep-nombre">Ninguna</span>
+            </div>
+        </div>
+        <div class="controles">
+            <button class="btn-control btn-control-stop" onclick="detenerRadio()" title="Detener">■</button>
+            <button class="btn-control btn-control-play" id="btn-master-play" onclick="alternarReproduccion()" title="Reproducir/Pausar">▶</button>
+        </div>
+    </div>
+
+    <audio id="audio-player" preload="none" crossorigin="anonymous"></audio>
+
+    <script>
+        // --- API INTEGRADA EN EL CODIGO ---
+        // Al estar encapsulado en un Blob, se comporta exactamente igual que una API externa
+        const datosEmisorasJSON = [
+            { "id": 1, "nombre": "Los 40 Principales", "url": "https://21223.live.streamtheworld.com/LOS40_SPA_SC", "logo": "📻" },
+            { "id": 2, "nombre": "La Gozadera FM", "url": "https://streaming.enantena.com:8012/stream", "logo": "🔥" },
+            { "id": 3, "nombre": "Canal Fiesta Radio", "url": "https://rva.rtva.stream.flumotion.com/rtva/canalfiesta_64.mp3", "logo": "💃" },
+            { "id": 4, "nombre": "Radiolé", "url": "https://22533.live.streamtheworld.com/RADIOLE_SPA_SC", "logo": "🎶" },
+            { "id": 5, "nombre": "Kiss FM", "url": "https://bnet.kissfm.es/kissfm.mp3", "logo": "💋" },
+            { "id": 6, "nombre": "Cadena Dial", "url": "https://21253.live.streamtheworld.com/CADENADIAL_SPA_SC", "logo": "💚" },
+            { "id": 7, "nombre": "Europa FM", "url": "https://icecast-streaming.orange.es/europafm", "logo": "🌍" },
+            { "id": 8, "nombre": "Rock FM", "url": "https://shoutcast.rockfm.fm/stream", "logo": "🎸" }
+        ];
+
+        let emisoras = [];
+        let favoritos = JSON.parse(localStorage.getItem('radios_favoritas')) || [];
+        let emisoraActual = null;
+        const player = document.getElementById('audio-player');
+
+        document.addEventListener('DOMContentLoaded', () => {
+            inicializarYConsumirAPI();
+        });
+
+        // CREACIÓN DE ENLACE DE API INTERNA Y CONSULTA ASÍNCRONA (FETCH)
+        function inicializarYConsumirAPI() {
+            // Convertimos la estructura JSON en un objeto binario (Blob) con tipo MIME adecuado
+            const blobAPI = new Blob([JSON.stringify(datosEmisorasJSON)], { type: 'application/json' });
+            const endpointInterno = URL.createObjectURL(blobAPI);
+
+            // Consumimos el endpoint mediante una petición HTTP simulada
+            fetch(endpointInterno)
+                .then(respuesta => {
+                    if (!respuesta.ok) throw new Error("Fallo en la comunicación con la API interna.");
+                    return respuesta.json();
+                })
+                .then(datos => {
+                    emisoras = datos;
+                    document.getElementById('estado-carga').style.display = 'none';
+                    renderizarApp();
+                    // Limpieza del objeto en memoria una vez mapeado
+                    URL.revokeObjectURL(endpointInterno);
+                })
+                .catch(error => {
+                    console.error(error);
+                    document.getElementById('estado-carga').innerText = "Error crítico de inicialización de datos.";
+                });
+        }
+
+        function renderizarApp() {
+            const gridTodas = document.getElementById('grid-todas');
+            const gridFavoritos = document.getElementById('grid-favoritos');
+            const seccionFavoritos = document.getElementById('seccion-favoritos');
+            const msgVacio = document.getElementById('mensaje-vacio');
+            
+            gridTodas.innerHTML = '';
+            gridTodas.appendChild(msgVacio);
+            gridFavoritos.innerHTML = '';
+
+            let tieneFavoritos = false;
+
+            emisoras.forEach(emisora => {
+                const esFav = favoritos.includes(emisora.id);
+                const tarjetaHtml = crearTarjetaHTML(emisora, esFav);
+
+                gridTodas.appendChild(tarjetaHtml.cloneNode(true));
+
+                if (esFav) {
+                    gridFavoritos.appendChild(tarjetaHtml);
+                    tieneFavoritos = true;
+                }
+            });
+
+            seccionFavoritos.style.display = tieneFavoritos ? 'block' : 'none';
+        }
+
+        function crearTarjetaHTML(emisora, esFav) {
+            const div = document.createElement('div');
+            div.className = 'tarjeta-emisora';
+            div.setAttribute('data-nombre', emisora.nombre.toLowerCase());
+
+            div.innerHTML = `
+                <button class="btn-favorito ${esFav ? 'activo' : ''}" onclick="alternarFavorito(event, ${emisora.id})">♥</button>
+                <div class="logo-contenedor">${emisora.logo}</div>
+                <div class="nombre-emisora">${emisora.nombre}</div>
+                <button class="btn-play" onclick="cargarRadio(${emisora.id})">ESCUCHAR</button>
+            `;
+            return div;
+        }
+
+        function cargarRadio(id) {
+            const emisora = emisoras.find(e => e.id === id);
+            if (!emisora) return;
+
+            player.pause();
+            player.src = "";
+            emisoraActual = emisora;
+
+            document.getElementById('rep-nombre').innerText = emisora.nombre;
+            document.getElementById('rep-logo').innerText = emisora.logo;
+            document.getElementById('rep-estado').innerText = "Conectando señal...";
+
+            player.src = emisora.url;
+            player.load(); 
+            
+            player.play()
+                .then(() => {
+                    document.getElementById('rep-estado').innerText = "Reproduciendo ahora";
+                    document.getElementById('btn-master-play').innerText = "║";
+                })
+                .catch(error => {
+                    console.error("Stream error:", error);
+                    document.getElementById('rep-estado').innerText = "Señal caída temporalmente";
+                    document.getElementById('btn-master-play').innerText = "▶";
+                });
+        }
+
+        function alternarReproduccion() {
+            if (!emisoraActual) return;
+
+            if (player.paused) {
+                if(!player.src || player.src === window.location.href) {
+                    player.src = emisoraActual.url;
+                    player.load();
+                }
+                player.play().then(() => {
+                    document.getElementById('btn-master-play').innerText = "║";
+                    document.getElementById('rep-estado').innerText = "Reproduciendo ahora";
+                });
+            } else {
+                player.pause();
+                document.getElementById('btn-master-play').innerText = "▶";
+                document.getElementById('rep-estado').innerText = "En pausa";
+            }
+        }
+
+        function detenerRadio() {
+            player.pause();
+            player.removeAttribute('src');
+            player.load();
+            document.getElementById('btn-master-play').innerText = "▶";
+            document.getElementById('rep-estado').innerText = "Transmisión detenida";
+        }
+
+        function alternarFavorito(event, id) {
+            event.stopPropagation();
+            if (favoritos.includes(id)) {
+                favoritos = favoritos.filter(favId => favId !== id);
+            } else {
+                favoritos.push(id);
+            }
+            localStorage.setItem('radios_favoritas', JSON.stringify(favoritos));
+            renderizarApp();
+            filtrarEmisoras();
+        }
+
+        function filtrarEmisoras() {
+            const textoBusqueda = document.getElementById('buscador').value.toLowerCase();
+            const tarjetas = document.querySelectorAll('#grid-todas .tarjeta-emisora');
+            const msgVacio = document.getElementById('mensaje-vacio');
+            let encontrados = 0;
+
+            tarjetas.forEach(tarjeta => {
+                const nombre = tarjeta.getAttribute('data-nombre');
+                if (nombre.includes(textoBusqueda)) {
+                    tarjeta.style.display = 'flex';
+                    encontrados++;
+                } else {
+                    tarjeta.style.display = 'none';
+                }
+            });
+
+            msgVacio.style.display = encontrados === 0 ? 'block' : 'none';
+        }
+    </script>
+</body>
+</html>
